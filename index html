@@ -1,0 +1,456 @@
+<!DOCTYPE html>  <html lang="ta">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+  <title>PKS All in One App</title>  
+  <script src="https://cdn.tailwindcss.com"></script>  
+</head>  
+<body class="bg-slate-100 text-slate-900 min-h-screen flex justify-center">  
+  <div class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col justify-between relative">  
+    <!-- Top Header -->  
+    <div>  
+      <header class="bg-indigo-700 text-white px-4 py-3 sticky top-0 z-20 shadow">  
+        <div class="flex items-center justify-between gap-2">  
+          <div>  
+            <h1 id="appTitle" class="text-lg font-bold tracking-tight">PKS All in One App</h1>  
+            <p id="appSubtitle" class="text-xs text-indigo-100">Jobs & Shop Ads • ₹79 / 7 Days</p>  
+          </div>  
+          <div class="flex bg-indigo-900/60 rounded-lg p-0.5 text-xs">  
+            <button onclick="setLang('ta')" id="lang-ta" class="px-2 py-1 rounded-md font-semibold">தமிழ்</button>  
+            <button onclick="setLang('ml')" id="lang-ml" class="px-2 py-1 rounded-md font-semibold">മലയാളം</button>  
+            <button onclick="setLang('en')" id="lang-en" class="px-2 py-1 rounded-md font-semibold">EN</button>  
+          </div>  
+        </div>  
+      </header>  <!-- Main Content -->  
+  <main id="content" class="p-4 pb-24 space-y-4"></main>  
+</div>  
+
+<!-- Bottom Navigation -->  
+<nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-3 text-xs z-20">  
+  <button onclick="setTab('home')" id="tab-home" class="py-3 flex flex-col items-center font-semibold text-indigo-700">  
+    <span>🏠</span>  
+    <span id="navHome">Home</span>  
+  </button>  
+  <button onclick="setTab('post')" id="tab-post" class="py-3 flex flex-col items-center font-semibold text-slate-500">  
+    <span>➕</span>  
+    <span id="navPost">Post Ad</span>  
+  </button>  
+  <button onclick="setTab('admin')" id="tab-admin" class="py-3 flex flex-col items-center font-semibold text-slate-500">  
+    <span>🛡️</span>  
+    <span id="navAdmin">Admin</span>  
+  </button>  
+</nav>
+
+  </div>    <!-- Toast -->    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-full shadow-lg hidden z-50"></div>    <script>  
+    const DEFAULT_UPI = "Kswaminathan1987-1@okicici";  
+  
+    const I18N = {  
+      ta: {  
+        title: "PKS All in One App",  
+        subtitle: "வேலை & கடை விளம்பரங்கள் • ₹79 / 7 நாட்கள்",  
+        home: "முகப்பு",  
+        post: "விளம்பரம்",  
+        admin: "அட்மின்",  
+        searchPlaceholder: "வேலை அல்லது கடை தேடுங்கள்...",  
+        all: "அனைத்தும்",  
+        jobs: "வேலை",  
+        shops: "கடை",  
+        postHeading: "புதிய விளம்பரம் (₹79 / 7 நாட்கள்)",  
+        adType: "வகை",  
+        adTitle: "தலைப்பு",  
+        adLocation: "இடம் / ஊர்",  
+        adPhone: "தொடர்பு எண்",  
+        adDesc: "விவரம்",  
+        upiSection: "நேரடி UPI கட்டணம் (₹79)",  
+        copyUpi: "UPI ID Copy",  
+        openUpi: "UPI App திற (₹79)",  
+        utrLabel: "12-இலக்க UTR / Reference எண்",  
+        utrPlaceholder: "123456789012",  
+        submitAd: "சமர்ப்பி (Pending Approval)",  
+        pendingQueue: "ஒப்புதலுக்காக காத்திருப்பவை",  
+        approvedAds: "வெளியிடப்பட்ட விளம்பரங்கள்",  
+        approve: "Approve",  
+        reject: "Reject",  
+        deleteBtn: "நீக்கு",  
+        upiSettings: "UPI Settings (உங்கள் UPI ID)",  
+        saveUpi: "UPI சேமி",  
+        noAds: "விளம்பரங்கள் எதுவும் இல்லை.",  
+        noPending: "Pending விளம்பரங்கள் இல்லை.",  
+        utrError: "சரியான 12-இலக்க UTR எண்ணை உள்ளிடவும்.",  
+        savedMsg: "சேமிக்கப்பட்டது!",  
+        submittedMsg: "விளம்பரம் Pending Queue-ல் சேர்க்கப்பட்டது.",  
+        copiedMsg: "Copy செய்யப்பட்டது!"  
+      },  
+      ml: {  
+        title: "PKS All in One App",  
+        subtitle: "ജോലി & കട പരസ്യങ്ങൾ • ₹79 / 7 ദിവസം",  
+        home: "ഹോം",  
+        post: "പരസ്യം",  
+        admin: "അഡ്മിൻ",  
+        searchPlaceholder: "ജോലി അല്ലെങ്കിൽ കട തിരയുക...",  
+        all: "എല്ലാം",  
+        jobs: "ജോലി",  
+        shops: "കട",  
+        postHeading: "പുതിയ പരസ്യം (₹79 / 7 ദിവസം)",  
+        adType: "തരം",  
+        adTitle: "തലക്കെട്ട്",  
+        adLocation: "സ്ഥലം",  
+        adPhone: "ഫോൺ നമ്പർ",  
+        adDesc: "വിവരണം",  
+        upiSection: "നേരിട്ടുള്ള UPI പേയ്മെന്റ് (₹79)",  
+        copyUpi: "UPI ID Copy",  
+        openUpi: "UPI App തുറക്കുക (₹79)",  
+        utrLabel: "12-അക്ക UTR / Reference നമ്പർ",  
+        utrPlaceholder: "123456789012",  
+        submitAd: "സമർപ്പിക്കുക (Pending)",  
+        pendingQueue: "അനുമതിക്കായി കാത്തിരിക്കുന്നവ",  
+        approvedAds: "പ്രസിദ്ധീകരിച്ച പരസ്യങ്ങൾ",  
+        approve: "Approve",  
+        reject: "Reject",  
+        deleteBtn: "നീക്കം ചെയ്യുക",  
+        upiSettings: "UPI Settings (നിങ്ങളുടെ UPI ID)",  
+        saveUpi: "UPI സേവ് ചെയ്യുക",  
+        noAds: "പരസ്യങ്ങൾ ഒന്നുമില്ല.",  
+        noPending: "Pending പരസ്യങ്ങൾ ഇല്ല.",  
+        utrError: "ശരിയായ 12-അക്ക UTR നമ്പർ നൽകുക.",  
+        savedMsg: "സേവ് ചെയ്തു!",  
+        submittedMsg: "പരസ്യം Pending Queue-ൽ ചേർത്തു.",  
+        copiedMsg: "Copy ചെയ്തു!"  
+      },  
+      en: {  
+        title: "PKS All in One App",  
+        subtitle: "Jobs & Shop Ads • ₹79 / 7 Days",  
+        home: "Home",  
+        post: "Post Ad",  
+        admin: "Admin",  
+        searchPlaceholder: "Search jobs or shops...",  
+        all: "All",  
+        jobs: "Jobs",  
+        shops: "Shops",  
+        postHeading: "Post New Ad (₹79 / 7 Days)",  
+        adType: "Type",  
+        adTitle: "Title",  
+        adLocation: "Location",  
+        adPhone: "Phone",  
+        adDesc: "Description",  
+        upiSection: "Direct UPI Payment (₹79)",  
+        copyUpi: "Copy UPI ID",  
+        openUpi: "Open UPI App (₹79)",  
+        utrLabel: "12-Digit UTR / Reference No.",  
+        utrPlaceholder: "123456789012",  
+        submitAd: "Submit (Pending Approval)",  
+        pendingQueue: "Pending Moderation Queue",  
+        approvedAds: "Approved Ads",  
+        approve: "Approve",  
+        reject: "Reject",  
+        deleteBtn: "Delete",  
+        upiSettings: "UPI Settings (Your UPI ID)",  
+        saveUpi: "Save UPI",  
+        noAds: "No ads found.",  
+        noPending: "No pending ads.",  
+        utrError: "Please enter a valid 12-digit UTR number.",  
+        savedMsg: "Saved!",  
+        submittedMsg: "Ad submitted to Pending Queue.",  
+        copiedMsg: "Copied!"  
+      }  
+    };  
+  
+    const DEFAULT_ADS = [  
+      {  
+        id: 1,  
+        type: "job",  
+        title: "Billing Staff Needed",  
+        location: "Coimbatore",  
+        phone: "9876543210",  
+        desc: "Supermarket billing counter, Tamil & English basic knowledge.",  
+        utr: "401234567890",  
+        status: "approved",  
+        createdAt: Date.now()  
+      },  
+      {  
+        id: 2,  
+        type: "shop",  
+        title: "PKS Fresh Mart",  
+        location: "Palakkad",  
+        phone: "9845012345",  
+        desc: "Daily groceries, vegetables & home delivery available.",  
+        utr: "409876543210",  
+        status: "approved",  
+        createdAt: Date.now()  
+      }  
+    ];  
+  
+    let state = {  
+      lang: localStorage.getItem("pks_lang") || "ta",  
+      tab: "home",  
+      filter: "all",  
+      search: "",  
+      upiId: localStorage.getItem("pks_upi") || DEFAULT_UPI,  
+      ads: JSON.parse(localStorage.getItem("pks_ads") || "null") || DEFAULT_ADS  
+    };  
+  
+    function persist() {  
+      localStorage.setItem("pks_lang", state.lang);  
+      localStorage.setItem("pks_upi", state.upiId);  
+      localStorage.setItem("pks_ads", JSON.stringify(state.ads));  
+    }  
+  
+    function showToast(msg) {  
+      const el = document.getElementById("toast");  
+      el.textContent = msg;  
+      el.classList.remove("hidden");  
+      clearTimeout(window._toastTimer);  
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);  
+    }  
+  
+    function setLang(lang) {  
+      state.lang = lang;  
+      persist();  
+      render();  
+    }  
+  
+    function setTab(tab) {  
+      state.tab = tab;  
+      render();  
+    }  
+  
+    function copyText(text) {  
+      if (navigator.clipboard && navigator.clipboard.writeText) {  
+        navigator.clipboard.writeText(text).catch(() => {});  
+      }  
+      showToast(I18N[state.lang].copiedMsg);  
+    }  
+  
+    function getUpiDeepLink() {  
+      const pa = encodeURIComponent(state.upiId.trim() || DEFAULT_UPI);  
+      const pn = encodeURIComponent("PKS All in One App");  
+      const tn = encodeURIComponent("Ad 7 Days");  
+      return `upi://pay?pa=${pa}&pn=${pn}&am=79&cu=INR&tn=${tn}`;  
+    }  
+  
+    function renderHeaderAndNav() {  
+      const t = I18N[state.lang];  
+      document.getElementById("appTitle").textContent = t.title;  
+      document.getElementById("appSubtitle").textContent = t.subtitle;  
+      document.getElementById("navHome").textContent = t.home;  
+      document.getElementById("navPost").textContent = t.post;  
+      document.getElementById("navAdmin").textContent = t.admin;  
+  
+      ["ta", "ml", "en"].forEach(l => {  
+        const btn = document.getElementById("lang-" + l);  
+        btn.className = l === state.lang  
+          ? "px-2 py-1 rounded-md font-semibold bg-white text-indigo-800"  
+          : "px-2 py-1 rounded-md font-semibold text-indigo-100";  
+      });  
+  
+      ["home", "post", "admin"].forEach(tb => {  
+        const el = document.getElementById("tab-" + tb);  
+        el.className = tb === state.tab  
+          ? "py-3 flex flex-col items-center font-semibold text-indigo-700 bg-indigo-50/70"  
+          : "py-3 flex flex-col items-center font-semibold text-slate-500";  
+      });  
+    }  
+  
+    function renderHome(t) {  
+      const approved = state.ads.filter(a => a.status === "approved" && (state.filter === "all" || a.type === state.filter) && (  
+        !state.search.trim() ||  
+        a.title.toLowerCase().includes(state.search.toLowerCase()) ||  
+        a.location.toLowerCase().includes(state.search.toLowerCase()) ||  
+        a.desc.toLowerCase().includes(state.search.toLowerCase())  
+      ));  
+  
+      return `  
+        <input  
+          type="text"  
+          value="${state.search.replace(/"/g, "&quot;")}"  
+          oninput="state.search = this.value; render();"  
+          placeholder="${t.searchPlaceholder}"  
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"  
+        />  
+        <div class="flex gap-2">  
+          ${["all", "job", "shop"].map(f => {  
+            const label = f === "all" ? t.all : (f === "job" ? t.jobs : t.shops);  
+            const active = state.filter === f;  
+            return `<button onclick="state.filter='${f}'; render();" class="px-3 py-1.5 rounded-full text-xs font-semibold ${active ? "bg-indigo-700 text-white" : "bg-slate-200 text-slate-700"}">${label}</button>`;  
+          }).join("")}  
+        </div>  
+        <div class="space-y-3">  
+          ${approved.length ? approved.map(ad => `  
+            <div class="border border-slate-200 rounded-2xl p-3.5 bg-white shadow-sm space-y-1.5">  
+              <div class="flex items-center justify-between">  
+                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${ad.type === "job" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${ad.type === "job" ? t.jobs : t.shops}</span>  
+                <span class="text-xs text-slate-500">📍 ${ad.location}</span>  
+              </div>  
+              <h3 class="font-bold text-slate-900">${ad.title}</h3>  
+              <p class="text-sm text-slate-600">${ad.desc}</p>  
+              <div class="pt-1 flex items-center justify-between text-xs">  
+                <a href="tel:${ad.phone}" class="text-indigo-700 font-semibold">📞 ${ad.phone}</a>  
+                <span class="text-slate-400">7 Days</span>  
+              </div>  
+            </div>  
+          `).join("") : `<p class="text-center text-sm text-slate-500 py-8">${t.noAds}</p>`}  
+        </div>  
+      `;  
+    }  
+  
+    function renderPost(t) {  
+      return `  
+        <form onsubmit="submitAd(event)" class="space-y-3">  
+          <h2 class="text-base font-bold text-slate-900">${t.postHeading}</h2>  
+          <div>  
+            <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adType}</label>  
+            <select id="adType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">  
+              <option value="job">${t.jobs}</option>  
+              <option value="shop">${t.shops}</option>  
+            </select>  
+          </div>  
+          <div>  
+            <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adTitle}</label>  
+            <input id="adTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />  
+          </div>  
+          <div class="grid grid-cols-2 gap-2">  
+            <div>  
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adLocation}</label>  
+              <input id="adLocation" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />  
+            </div>  
+            <div>  
+              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adPhone}</label>  
+              <input id="adPhone" type="tel" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />  
+            </div>  
+          </div>  
+          <div>  
+            <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adDesc}</label>  
+            <textarea id="adDesc" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>  </div>  
+
+      <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2.5">  
+        <div class="flex items-center justify-between">  
+          <span class="text-xs font-bold text-indigo-900">${t.upiSection}</span>  
+          <span class="text-xs font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">${state.upiId}</span>  
+        </div>  
+        <div class="grid grid-cols-2 gap-2">  
+          <button type="button" onclick="copyText(state.upiId)" class="py-2 px-3 rounded-xl bg-white border border-indigo-300 text-indigo-800 text-xs font-semibold">${t.copyUpi}</button>  
+          <a href="${getUpiDeepLink()}" class="py-2 px-3 rounded-xl bg-indigo-700 text-white text-xs font-semibold text-center">${t.openUpi}</a>  
+        </div>  
+        <div>  
+          <label class="block text-xs font-semibold text-indigo-950 mb-1">${t.utrLabel}</label>  
+          <input id="adUtr" inputmode="numeric" maxlength="12" required placeholder="${t.utrPlaceholder}" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-300 text-sm font-mono" />  
+        </div>  
+      </div>  
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">  
+        ${t.submitAd}  
+      </button>  
+    </form>  
+  `;  
+}  
+
+function submitAd(e) {  
+  e.preventDefault();  
+  const t = I18N[state.lang];  
+  const utr = document.getElementById("adUtr").value.trim();  
+  if (!/^\d{12}$/.test(utr)) {  
+    showToast(t.utrError);  
+    return;  
+  }  
+  state.ads.unshift({  
+    id: Date.now(),  
+    type: document.getElementById("adType").value,  
+    title: document.getElementById("adTitle").value.trim(),  
+    location: document.getElementById("adLocation").value.trim(),  
+    phone: document.getElementById("adPhone").value.trim(),  
+    desc: document.getElementById("adDesc").value.trim(),  
+    utr,  
+    status: "pending",  
+    createdAt: Date.now()  
+  });  
+  persist();  
+  showToast(t.submittedMsg);  
+  state.tab = "admin";  
+  render();  
+}  
+
+function renderAdmin(t) {  
+  const pending = state.ads.filter(a => a.status === "pending");  
+  const approved = state.ads.filter(a => a.status === "approved");  
+
+  return `  
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">  
+      <h2 class="text-sm font-bold text-slate-900">${t.upiSettings}</h2>  
+      <div class="flex gap-2">  
+        <input id="upiInput" value="${state.upiId.replace(/"/g, "&quot;")}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />  
+        <button onclick="saveUpi()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-semibold">${t.saveUpi}</button>  
+      </div>  
+    </div>  
+
+    <div class="space-y-2">  
+      <h3 class="text-sm font-bold text-slate-900">${t.pendingQueue} (${pending.length})</h3>  
+      ${pending.length ? pending.map(ad => `  
+        <div class="border border-amber-300 bg-amber-50/60 rounded-2xl p-3 space-y-2">  
+          <div class="flex items-center justify-between">  
+            <span class="font-bold text-sm">${ad.title}</span>  
+            <span class="text-xs text-slate-500">${ad.location}</span>  
+          </div>  
+          <p class="text-xs text-slate-600">${ad.desc}</p>  
+          <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-200">  
+            <span class="font-mono">UTR: ${ad.utr}</span>  
+            <button onclick="copyText('${ad.utr}')" class="text-indigo-700 font-semibold">Copy</button>  
+          </div>  
+          <div class="flex gap-2">  
+            <button onclick="moderateAd(${ad.id}, 'approved')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">${t.approve}</button>  
+            <button onclick="moderateAd(${ad.id}, 'rejected')" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">${t.reject}</button>  
+          </div>  
+        </div>  
+      `).join("") : `<p class="text-xs text-slate-500">${t.noPending}</p>`}  
+    </div>  
+
+    <div class="space-y-2">  
+      <h3 class="text-sm font-bold text-slate-900">${t.approvedAds} (${approved.length})</h3>  
+      ${approved.map(ad => `  
+        <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">  
+          <div>  
+            <div class="font-bold text-slate-800">${ad.title}</div>  
+            <div class="text-slate-500">${ad.location} • UTR: ${ad.utr}</div>  
+          </div>  
+          <button onclick="deleteAd(${ad.id})" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold">${t.deleteBtn}</button>  
+        </div>  
+      `).join("")}  
+    </div>  
+  `;  
+}  
+
+function saveUpi() {  
+  const val = document.getElementById("upiInput").value.trim();  
+  if (!val) return;  
+  state.upiId = val;  
+  persist();  
+  showToast(I18N[state.lang].savedMsg);  
+  render();  
+}  
+
+function moderateAd(id, status) {  
+  const ad = state.ads.find(a => a.id === id);  
+  if (ad) ad.status = status;  
+  persist();  
+  render();  
+}  
+
+function deleteAd(id) {  
+  state.ads = state.ads.filter(a => a.id !== id);  
+  persist();  
+  render();  
+}  
+
+function render() {  
+  renderHeaderAndNav();  
+  const t = I18N[state.lang];  
+  const content = document.getElementById("content");  
+  if (state.tab === "home") content.innerHTML = renderHome(t);  
+  else if (state.tab === "post") content.innerHTML = renderPost(t);  
+  else content.innerHTML = renderAdmin(t);  
+}  
+
+render();
+
+  </script>  
+</body>  
+</html>
