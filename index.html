@@ -1,456 +1,153 @@
-<!DOCTYPE html>  <html lang="ta">  
-<head>  
-  <meta charset="UTF-8" />  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
-  <title>PKS All in One App</title>  
-  <script src="https://cdn.tailwindcss.com"></script>  
-</head>  
-<body class="bg-slate-100 text-slate-900 min-h-screen flex justify-center">  
-  <div class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col justify-between relative">  
-    <!-- Top Header -->  
-    <div>  
-      <header class="bg-indigo-700 text-white px-4 py-3 sticky top-0 z-20 shadow">  
-        <div class="flex items-center justify-between gap-2">  
-          <div>  
-            <h1 id="appTitle" class="text-lg font-bold tracking-tight">PKS All in One App</h1>  
-            <p id="appSubtitle" class="text-xs text-indigo-100">Jobs & Shop Ads • ₹79 / 7 Days</p>  
-          </div>  
-          <div class="flex bg-indigo-900/60 rounded-lg p-0.5 text-xs">  
-            <button onclick="setLang('ta')" id="lang-ta" class="px-2 py-1 rounded-md font-semibold">தமிழ்</button>  
-            <button onclick="setLang('ml')" id="lang-ml" class="px-2 py-1 rounded-md font-semibold">മലയാളം</button>  
-            <button onclick="setLang('en')" id="lang-en" class="px-2 py-1 rounded-md font-semibold">EN</button>  
-          </div>  
-        </div>  
-      </header>  <!-- Main Content -->  
-  <main id="content" class="p-4 pb-24 space-y-4"></main>  
-</div>  
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tamilnadu All in One</title>
+<style>
+:root{--bg:#fff;--ink:#17232b;--main:#0b6158;--sun:#ffc531;--line:#cfdbd8;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a1c;--ink:#eef5f3;--main:#52c3b2;--line:#34484a;--on:#08201d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+header{background:var(--main);color:var(--on);padding:18px 16px;border-bottom:8px solid var(--sun)}
+h1{margin:0 0 8px;font-size:1.7rem;line-height:1.3}
+main{max-width:560px;margin:auto;padding:16px}
+button,input,select,textarea{font:inherit;width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:5px 0}
+button{background:var(--main);color:var(--on);border:0;font-weight:700}
+.row{display:flex;gap:6px}
+.row button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.row button[aria-pressed=true]{background:var(--sun);color:#17232b}
+article{border-left:6px solid var(--sun);padding:6px 12px;margin:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-line}
+a{color:inherit}
+img{display:block;margin:auto;max-width:220px;width:100%;background:#fff;padding:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Tamilnadu All in One</h1><div data-t="tag"></div></header>
+<main>
+<div class="row" id="langs"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="ml">മലയാളം</button></div>
+<button id="login" data-t="login"></button>
+<p id="msg" role="status"></p>
+<form id="form" hidden>
+<select name="cat"><option value="job" data-t="job"></option><option value="estate" data-t="estate"></option><option value="shop" data-t="shop"></option></select>
+<input name="title" data-p="title" maxlength="80" required>
+<textarea name="text" data-p="text" maxlength="500" rows="4" required></textarea>
+<button type="button" id="aibtn" data-t="ai"></button>
+<input name="phone" data-p="phone" type="tel" pattern="[0-9]{10}" required>
+<p data-t="pay"></p>
+<img id="qr" alt="UPI QR">
+<p style="text-align:center;user-select:all">kswaminathan1987-2@okicici</p>
+<input name="utr" data-p="utr" pattern="[0-9]{12}" inputmode="numeric" required>
+<button id="send" data-t="send"></button>
+</form>
+<section id="admin"></section>
+<section id="ads"></section>
+<p><span data-t="help"></span> <a href="mailto:kswaminathan1987@gmail.com">kswaminathan1987@gmail.com</a></p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,query,where,writeBatch,updateDoc,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app-check.js";
+import {getAI,getGenerativeModel,GoogleAIBackend} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-ai.js";
 
-<!-- Bottom Navigation -->  
-<nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-3 text-xs z-20">  
-  <button onclick="setTab('home')" id="tab-home" class="py-3 flex flex-col items-center font-semibold text-indigo-700">  
-    <span>🏠</span>  
-    <span id="navHome">Home</span>  
-  </button>  
-  <button onclick="setTab('post')" id="tab-post" class="py-3 flex flex-col items-center font-semibold text-slate-500">  
-    <span>➕</span>  
-    <span id="navPost">Post Ad</span>  
-  </button>  
-  <button onclick="setTab('admin')" id="tab-admin" class="py-3 flex flex-col items-center font-semibold text-slate-500">  
-    <span>🛡️</span>  
-    <span id="navAdmin">Admin</span>  
-  </button>  
-</nav>
+// ===== இங்கே உங்கள் விவரங்களைப் போடவும் =====
+const firebaseConfig={apiKey:"AIzaSyCH3lCCyFcVJm5XVT_dkG2oGFbVhCImmzQ",authDomain:"pks-all-in-one-1b5c7.firebaseapp.com",projectId:"pks-all-in-one-1b5c7",appId:"1:510972754747:web:0c4d1b3cd03dce4daad51e"};
+const UPI_ID="kswaminathan1987-2@okicici";
+const RECAPTCHA_KEY="PASTE_RECAPTCHA_SITE_KEY";
+const ADMIN="kswaminathan1987@gmail.com";
+// ==========================================
 
-  </div>    <!-- Toast -->    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-full shadow-lg hidden z-50"></div>    <script>  
-    const DEFAULT_UPI = "Kswaminathan1987-1@okicici";  
-  
-    const I18N = {  
-      ta: {  
-        title: "PKS All in One App",  
-        subtitle: "வேலை & கடை விளம்பரங்கள் • ₹79 / 7 நாட்கள்",  
-        home: "முகப்பு",  
-        post: "விளம்பரம்",  
-        admin: "அட்மின்",  
-        searchPlaceholder: "வேலை அல்லது கடை தேடுங்கள்...",  
-        all: "அனைத்தும்",  
-        jobs: "வேலை",  
-        shops: "கடை",  
-        postHeading: "புதிய விளம்பரம் (₹79 / 7 நாட்கள்)",  
-        adType: "வகை",  
-        adTitle: "தலைப்பு",  
-        adLocation: "இடம் / ஊர்",  
-        adPhone: "தொடர்பு எண்",  
-        adDesc: "விவரம்",  
-        upiSection: "நேரடி UPI கட்டணம் (₹79)",  
-        copyUpi: "UPI ID Copy",  
-        openUpi: "UPI App திற (₹79)",  
-        utrLabel: "12-இலக்க UTR / Reference எண்",  
-        utrPlaceholder: "123456789012",  
-        submitAd: "சமர்ப்பி (Pending Approval)",  
-        pendingQueue: "ஒப்புதலுக்காக காத்திருப்பவை",  
-        approvedAds: "வெளியிடப்பட்ட விளம்பரங்கள்",  
-        approve: "Approve",  
-        reject: "Reject",  
-        deleteBtn: "நீக்கு",  
-        upiSettings: "UPI Settings (உங்கள் UPI ID)",  
-        saveUpi: "UPI சேமி",  
-        noAds: "விளம்பரங்கள் எதுவும் இல்லை.",  
-        noPending: "Pending விளம்பரங்கள் இல்லை.",  
-        utrError: "சரியான 12-இலக்க UTR எண்ணை உள்ளிடவும்.",  
-        savedMsg: "சேமிக்கப்பட்டது!",  
-        submittedMsg: "விளம்பரம் Pending Queue-ல் சேர்க்கப்பட்டது.",  
-        copiedMsg: "Copy செய்யப்பட்டது!"  
-      },  
-      ml: {  
-        title: "PKS All in One App",  
-        subtitle: "ജോലി & കട പരസ്യങ്ങൾ • ₹79 / 7 ദിവസം",  
-        home: "ഹോം",  
-        post: "പരസ്യം",  
-        admin: "അഡ്മിൻ",  
-        searchPlaceholder: "ജോലി അല്ലെങ്കിൽ കട തിരയുക...",  
-        all: "എല്ലാം",  
-        jobs: "ജോലി",  
-        shops: "കട",  
-        postHeading: "പുതിയ പരസ്യം (₹79 / 7 ദിവസം)",  
-        adType: "തരം",  
-        adTitle: "തലക്കെട്ട്",  
-        adLocation: "സ്ഥലം",  
-        adPhone: "ഫോൺ നമ്പർ",  
-        adDesc: "വിവരണം",  
-        upiSection: "നേരിട്ടുള്ള UPI പേയ്മെന്റ് (₹79)",  
-        copyUpi: "UPI ID Copy",  
-        openUpi: "UPI App തുറക്കുക (₹79)",  
-        utrLabel: "12-അക്ക UTR / Reference നമ്പർ",  
-        utrPlaceholder: "123456789012",  
-        submitAd: "സമർപ്പിക്കുക (Pending)",  
-        pendingQueue: "അനുമതിക്കായി കാത്തിരിക്കുന്നവ",  
-        approvedAds: "പ്രസിദ്ധീകരിച്ച പരസ്യങ്ങൾ",  
-        approve: "Approve",  
-        reject: "Reject",  
-        deleteBtn: "നീക്കം ചെയ്യുക",  
-        upiSettings: "UPI Settings (നിങ്ങളുടെ UPI ID)",  
-        saveUpi: "UPI സേവ് ചെയ്യുക",  
-        noAds: "പരസ്യങ്ങൾ ഒന്നുമില്ല.",  
-        noPending: "Pending പരസ്യങ്ങൾ ഇല്ല.",  
-        utrError: "ശരിയായ 12-അക്ക UTR നമ്പർ നൽകുക.",  
-        savedMsg: "സേവ് ചെയ്തു!",  
-        submittedMsg: "പരസ്യം Pending Queue-ൽ ചേർത്തു.",  
-        copiedMsg: "Copy ചെയ്തു!"  
-      },  
-      en: {  
-        title: "PKS All in One App",  
-        subtitle: "Jobs & Shop Ads • ₹79 / 7 Days",  
-        home: "Home",  
-        post: "Post Ad",  
-        admin: "Admin",  
-        searchPlaceholder: "Search jobs or shops...",  
-        all: "All",  
-        jobs: "Jobs",  
-        shops: "Shops",  
-        postHeading: "Post New Ad (₹79 / 7 Days)",  
-        adType: "Type",  
-        adTitle: "Title",  
-        adLocation: "Location",  
-        adPhone: "Phone",  
-        adDesc: "Description",  
-        upiSection: "Direct UPI Payment (₹79)",  
-        copyUpi: "Copy UPI ID",  
-        openUpi: "Open UPI App (₹79)",  
-        utrLabel: "12-Digit UTR / Reference No.",  
-        utrPlaceholder: "123456789012",  
-        submitAd: "Submit (Pending Approval)",  
-        pendingQueue: "Pending Moderation Queue",  
-        approvedAds: "Approved Ads",  
-        approve: "Approve",  
-        reject: "Reject",  
-        deleteBtn: "Delete",  
-        upiSettings: "UPI Settings (Your UPI ID)",  
-        saveUpi: "Save UPI",  
-        noAds: "No ads found.",  
-        noPending: "No pending ads.",  
-        utrError: "Please enter a valid 12-digit UTR number.",  
-        savedMsg: "Saved!",  
-        submittedMsg: "Ad submitted to Pending Queue.",  
-        copiedMsg: "Copied!"  
-      }  
-    };  
-  
-    const DEFAULT_ADS = [  
-      {  
-        id: 1,  
-        type: "job",  
-        title: "Billing Staff Needed",  
-        location: "Coimbatore",  
-        phone: "9876543210",  
-        desc: "Supermarket billing counter, Tamil & English basic knowledge.",  
-        utr: "401234567890",  
-        status: "approved",  
-        createdAt: Date.now()  
-      },  
-      {  
-        id: 2,  
-        type: "shop",  
-        title: "PKS Fresh Mart",  
-        location: "Palakkad",  
-        phone: "9845012345",  
-        desc: "Daily groceries, vegetables & home delivery available.",  
-        utr: "409876543210",  
-        status: "approved",  
-        createdAt: Date.now()  
-      }  
-    ];  
-  
-    let state = {  
-      lang: localStorage.getItem("pks_lang") || "ta",  
-      tab: "home",  
-      filter: "all",  
-      search: "",  
-      upiId: localStorage.getItem("pks_upi") || DEFAULT_UPI,  
-      ads: JSON.parse(localStorage.getItem("pks_ads") || "null") || DEFAULT_ADS  
-    };  
-  
-    function persist() {  
-      localStorage.setItem("pks_lang", state.lang);  
-      localStorage.setItem("pks_upi", state.upiId);  
-      localStorage.setItem("pks_ads", JSON.stringify(state.ads));  
-    }  
-  
-    function showToast(msg) {  
-      const el = document.getElementById("toast");  
-      el.textContent = msg;  
-      el.classList.remove("hidden");  
-      clearTimeout(window._toastTimer);  
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);  
-    }  
-  
-    function setLang(lang) {  
-      state.lang = lang;  
-      persist();  
-      render();  
-    }  
-  
-    function setTab(tab) {  
-      state.tab = tab;  
-      render();  
-    }  
-  
-    function copyText(text) {  
-      if (navigator.clipboard && navigator.clipboard.writeText) {  
-        navigator.clipboard.writeText(text).catch(() => {});  
-      }  
-      showToast(I18N[state.lang].copiedMsg);  
-    }  
-  
-    function getUpiDeepLink() {  
-      const pa = encodeURIComponent(state.upiId.trim() || DEFAULT_UPI);  
-      const pn = encodeURIComponent("PKS All in One App");  
-      const tn = encodeURIComponent("Ad 7 Days");  
-      return `upi://pay?pa=${pa}&pn=${pn}&am=79&cu=INR&tn=${tn}`;  
-    }  
-  
-    function renderHeaderAndNav() {  
-      const t = I18N[state.lang];  
-      document.getElementById("appTitle").textContent = t.title;  
-      document.getElementById("appSubtitle").textContent = t.subtitle;  
-      document.getElementById("navHome").textContent = t.home;  
-      document.getElementById("navPost").textContent = t.post;  
-      document.getElementById("navAdmin").textContent = t.admin;  
-  
-      ["ta", "ml", "en"].forEach(l => {  
-        const btn = document.getElementById("lang-" + l);  
-        btn.className = l === state.lang  
-          ? "px-2 py-1 rounded-md font-semibold bg-white text-indigo-800"  
-          : "px-2 py-1 rounded-md font-semibold text-indigo-100";  
-      });  
-  
-      ["home", "post", "admin"].forEach(tb => {  
-        const el = document.getElementById("tab-" + tb);  
-        el.className = tb === state.tab  
-          ? "py-3 flex flex-col items-center font-semibold text-indigo-700 bg-indigo-50/70"  
-          : "py-3 flex flex-col items-center font-semibold text-slate-500";  
-      });  
-    }  
-  
-    function renderHome(t) {  
-      const approved = state.ads.filter(a => a.status === "approved" && (state.filter === "all" || a.type === state.filter) && (  
-        !state.search.trim() ||  
-        a.title.toLowerCase().includes(state.search.toLowerCase()) ||  
-        a.location.toLowerCase().includes(state.search.toLowerCase()) ||  
-        a.desc.toLowerCase().includes(state.search.toLowerCase())  
-      ));  
-  
-      return `  
-        <input  
-          type="text"  
-          value="${state.search.replace(/"/g, "&quot;")}"  
-          oninput="state.search = this.value; render();"  
-          placeholder="${t.searchPlaceholder}"  
-          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"  
-        />  
-        <div class="flex gap-2">  
-          ${["all", "job", "shop"].map(f => {  
-            const label = f === "all" ? t.all : (f === "job" ? t.jobs : t.shops);  
-            const active = state.filter === f;  
-            return `<button onclick="state.filter='${f}'; render();" class="px-3 py-1.5 rounded-full text-xs font-semibold ${active ? "bg-indigo-700 text-white" : "bg-slate-200 text-slate-700"}">${label}</button>`;  
-          }).join("")}  
-        </div>  
-        <div class="space-y-3">  
-          ${approved.length ? approved.map(ad => `  
-            <div class="border border-slate-200 rounded-2xl p-3.5 bg-white shadow-sm space-y-1.5">  
-              <div class="flex items-center justify-between">  
-                <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${ad.type === "job" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${ad.type === "job" ? t.jobs : t.shops}</span>  
-                <span class="text-xs text-slate-500">📍 ${ad.location}</span>  
-              </div>  
-              <h3 class="font-bold text-slate-900">${ad.title}</h3>  
-              <p class="text-sm text-slate-600">${ad.desc}</p>  
-              <div class="pt-1 flex items-center justify-between text-xs">  
-                <a href="tel:${ad.phone}" class="text-indigo-700 font-semibold">📞 ${ad.phone}</a>  
-                <span class="text-slate-400">7 Days</span>  
-              </div>  
-            </div>  
-          `).join("") : `<p class="text-center text-sm text-slate-500 py-8">${t.noAds}</p>`}  
-        </div>  
-      `;  
-    }  
-  
-    function renderPost(t) {  
-      return `  
-        <form onsubmit="submitAd(event)" class="space-y-3">  
-          <h2 class="text-base font-bold text-slate-900">${t.postHeading}</h2>  
-          <div>  
-            <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adType}</label>  
-            <select id="adType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">  
-              <option value="job">${t.jobs}</option>  
-              <option value="shop">${t.shops}</option>  
-            </select>  
-          </div>  
-          <div>  
-            <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adTitle}</label>  
-            <input id="adTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />  
-          </div>  
-          <div class="grid grid-cols-2 gap-2">  
-            <div>  
-              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adLocation}</label>  
-              <input id="adLocation" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />  
-            </div>  
-            <div>  
-              <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adPhone}</label>  
-              <input id="adPhone" type="tel" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />  
-            </div>  
-          </div>  
-          <div>  
-            <label class="block text-xs font-semibold text-slate-600 mb-1">${t.adDesc}</label>  
-            <textarea id="adDesc" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>  </div>  
+const T={
+ta:{ai:"✨ AI மூலம் விளம்பரம் எழுது",need:"முதலில் விவரப் பெட்டியில் கடை விவரம் எழுதவும்.",wait:"AI எழுதுகிறது…",check:"AI எழுதியதைச் சரிபார்க்கவும்.",tag:"உங்கள் விளம்பரம், தமிழ்நாடு முழுவதும்",login:"Google மூலம் உள்நுழைக",job:"வேலைவாய்ப்பு",estate:"ரியல் எஸ்டேட்",shop:"கடை பொருட்கள்",title:"விளம்பரத் தலைப்பு",text:"விவரம்",phone:"10 இலக்க போன் எண்",pay:"₹99 / 7 நாட்கள். QR மூலம் பணம் செலுத்தி UTR எண்ணை எழுதவும்.",utr:"12 இலக்க UTR எண்",send:"விளம்பரம் அனுப்பு",sent:"அனுப்பப்பட்டது. பணம் சரிபார்த்த பின் விளம்பரம் வெளியாகும்.",err:"முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",help:"உதவிக்கு:",none:"இன்னும் விளம்பரங்கள் இல்லை.",ok:"அனுமதி",no:"நிராகரி"},
+en:{ai:"✨ Write my ad with AI",need:"First type your shop details in the details box.",wait:"AI is writing…",check:"Please check what AI wrote.",tag:"Your ad, all over Tamil Nadu",login:"Sign in with Google",job:"Jobs",estate:"Real estate",shop:"Shop products",title:"Ad title",text:"Details",phone:"10-digit phone number",pay:"₹99 for 7 days. Pay by QR, then enter the UTR number.",utr:"12-digit UTR number",send:"Send ad",sent:"Sent. Your ad appears after payment is checked.",err:"That did not work. Please try again.",help:"Help:",none:"No ads yet.",ok:"Approve",no:"Reject"},
+ml:{ai:"✨ AI ഉപയോഗിച്ച് പരസ്യം എഴുതുക",need:"ആദ്യം കടയുടെ വിവരങ്ങൾ എഴുതുക.",wait:"AI എഴുതുന്നു…",check:"AI എഴുതിയത് പരിശോധിക്കുക.",tag:"നിങ്ങളുടെ പരസ്യം, തമിഴ്‌നാട്ടിലുടനീളം",login:"Google വഴി ലോഗിൻ ചെയ്യുക",job:"ജോലി",estate:"റിയൽ എസ്റ്റേറ്റ്",shop:"കട ഉൽപ്പന്നങ്ങൾ",title:"പരസ്യ തലക്കെട്ട്",text:"വിവരങ്ങൾ",phone:"10 അക്ക ഫോൺ നമ്പർ",pay:"7 ദിവസത്തേക്ക് ₹99. QR വഴി പണമടച്ച് UTR നമ്പർ നൽകുക.",utr:"12 അക്ക UTR നമ്പർ",send:"പരസ്യം അയക്കുക",sent:"അയച്ചു. പണം പരിശോധിച്ച ശേഷം പരസ്യം കാണിക്കും.",err:"കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",help:"സഹായത്തിന്:",none:"ഇതുവരെ പരസ്യങ്ങളില്ല.",ok:"അംഗീകരിക്കുക",no:"നിരസിക്കുക"}};
 
-      <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2.5">  
-        <div class="flex items-center justify-between">  
-          <span class="text-xs font-bold text-indigo-900">${t.upiSection}</span>  
-          <span class="text-xs font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">${state.upiId}</span>  
-        </div>  
-        <div class="grid grid-cols-2 gap-2">  
-          <button type="button" onclick="copyText(state.upiId)" class="py-2 px-3 rounded-xl bg-white border border-indigo-300 text-indigo-800 text-xs font-semibold">${t.copyUpi}</button>  
-          <a href="${getUpiDeepLink()}" class="py-2 px-3 rounded-xl bg-indigo-700 text-white text-xs font-semibold text-center">${t.openUpi}</a>  
-        </div>  
-        <div>  
-          <label class="block text-xs font-semibold text-indigo-950 mb-1">${t.utrLabel}</label>  
-          <input id="adUtr" inputmode="numeric" maxlength="12" required placeholder="${t.utrPlaceholder}" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-300 text-sm font-mono" />  
-        </div>  
-      </div>  
+const $=s=>document.querySelector(s);
+let L="ta",user=null,db,auth,model;
+const t=k=>T[L][k];
+const say=k=>$("#msg").textContent=t(k);
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 
-      <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">  
-        ${t.submitAd}  
-      </button>  
-    </form>  
-  `;  
-}  
+function setLang(l){
+ L=l;document.documentElement.lang=l;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+ document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+ $("#msg").textContent="";
+ if(db)load();
+}
+$("#langs").onclick=e=>e.target.dataset.l&&setLang(e.target.dataset.l);
+$("#qr").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(`upi://pay?pa=${UPI_ID}&pn=Tamilnadu All in One&am=99&cu=INR`);
 
-function submitAd(e) {  
-  e.preventDefault();  
-  const t = I18N[state.lang];  
-  const utr = document.getElementById("adUtr").value.trim();  
-  if (!/^\d{12}$/.test(utr)) {  
-    showToast(t.utrError);  
-    return;  
-  }  
-  state.ads.unshift({  
-    id: Date.now(),  
-    type: document.getElementById("adType").value,  
-    title: document.getElementById("adTitle").value.trim(),  
-    location: document.getElementById("adLocation").value.trim(),  
-    phone: document.getElementById("adPhone").value.trim(),  
-    desc: document.getElementById("adDesc").value.trim(),  
-    utr,  
-    status: "pending",  
-    createdAt: Date.now()  
-  });  
-  persist();  
-  showToast(t.submittedMsg);  
-  state.tab = "admin";  
-  render();  
-}  
+async function load(){
+ try{
+  const snap=await getDocs(query(collection(db,"ads"),where("status","==","approved")));
+  const live=snap.docs.map(d=>d.data()).filter(a=>a.expiresAt.toMillis()>Date.now());
+  $("#ads").replaceChildren(...live.map(a=>el("article",`${t(a.cat)}\n${a.title}\n${a.text}\n📞 ${a.phone}`)));
+  if(!live.length)$("#ads").append(el("p",t("none")));
+  $("#admin").replaceChildren();
+  if(user?.email!==ADMIN)return;
+  const wait=await getDocs(query(collection(db,"ads"),where("status","==","pending")));
+  for(const d of wait.docs){
+   const a=d.data(),pay=await getDoc(doc(db,"payments",d.id));
+   const card=el("article",`${a.title}\n${a.text}\n📞 ${a.phone}\nUTR: ${pay.data()?.utr}`);
+   for(const k of ["ok","no"]){
+    const b=el("button",t(k));
+    b.onclick=async()=>{
+     await updateDoc(d.ref,k==="ok"?{status:"approved",expiresAt:Timestamp.fromMillis(Date.now()+7*864e5)}:{status:"rejected"});
+     load();
+    };
+    card.append(b);
+   }
+   $("#admin").append(card);
+  }
+ }catch(e){console.error(e);say("err")}
+}
 
-function renderAdmin(t) {  
-  const pending = state.ads.filter(a => a.status === "pending");  
-  const approved = state.ads.filter(a => a.status === "approved");  
+setLang("ta");
+try{
+ const app=initializeApp(firebaseConfig);
+ if(!RECAPTCHA_KEY.startsWith("PASTE")){
+  initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});
+  model=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{model:"gemini-3.8-flash"});
+ }
+ auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,u=>{user=u;$("#login").hidden=!!u;$("#form").hidden=!u;load()});
+}catch(e){console.error(e);say("err")}
 
-  return `  
-    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">  
-      <h2 class="text-sm font-bold text-slate-900">${t.upiSettings}</h2>  
-      <div class="flex gap-2">  
-        <input id="upiInput" value="${state.upiId.replace(/"/g, "&quot;")}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />  
-        <button onclick="saveUpi()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-semibold">${t.saveUpi}</button>  
-      </div>  
-    </div>  
+$("#login").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>say("err"));
+$("#aibtn").onclick=async()=>{
+ const box=$("#form").elements.text,details=box.value.trim();
+ if(!details)return say("need");
+ const btn=$("#aibtn");btn.disabled=true;$("#send").disabled=true;say("wait");
+ try{
+  const lang={ta:"Tamil",en:"English",ml:"Malayalam"}[L];
+  const res=await model.generateContent(`Write a short classified ad in ${lang}, under 400 characters, plain text only. Use only the facts given; do not invent prices, offers or addresses. Details: ${details}`);
+  box.value=res.response.text().trim().slice(0,500);say("check");
+ }catch(e){console.error(e);say("err")}
+ btn.disabled=false;$("#send").disabled=false;
+};
 
-    <div class="space-y-2">  
-      <h3 class="text-sm font-bold text-slate-900">${t.pendingQueue} (${pending.length})</h3>  
-      ${pending.length ? pending.map(ad => `  
-        <div class="border border-amber-300 bg-amber-50/60 rounded-2xl p-3 space-y-2">  
-          <div class="flex items-center justify-between">  
-            <span class="font-bold text-sm">${ad.title}</span>  
-            <span class="text-xs text-slate-500">${ad.location}</span>  
-          </div>  
-          <p class="text-xs text-slate-600">${ad.desc}</p>  
-          <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-200">  
-            <span class="font-mono">UTR: ${ad.utr}</span>  
-            <button onclick="copyText('${ad.utr}')" class="text-indigo-700 font-semibold">Copy</button>  
-          </div>  
-          <div class="flex gap-2">  
-            <button onclick="moderateAd(${ad.id}, 'approved')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">${t.approve}</button>  
-            <button onclick="moderateAd(${ad.id}, 'rejected')" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">${t.reject}</button>  
-          </div>  
-        </div>  
-      `).join("") : `<p class="text-xs text-slate-500">${t.noPending}</p>`}  
-    </div>  
+// கடை விவரம் எழுதி முடித்ததும் AI தானாக எழுதும் (ஒருமுறை)
+let autoDone=false;
+$("#form").elements.text.onchange=()=>{
+ if(model&&!autoDone&&$("#form").elements.text.value.trim()){autoDone=true;$("#aibtn").click()}
+};
+$("#form").onreset=()=>autoDone=false;
 
-    <div class="space-y-2">  
-      <h3 class="text-sm font-bold text-slate-900">${t.approvedAds} (${approved.length})</h3>  
-      ${approved.map(ad => `  
-        <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">  
-          <div>  
-            <div class="font-bold text-slate-800">${ad.title}</div>  
-            <div class="text-slate-500">${ad.location} • UTR: ${ad.utr}</div>  
-          </div>  
-          <button onclick="deleteAd(${ad.id})" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold">${t.deleteBtn}</button>  
-        </div>  
-      `).join("")}  
-    </div>  
-  `;  
-}  
-
-function saveUpi() {  
-  const val = document.getElementById("upiInput").value.trim();  
-  if (!val) return;  
-  state.upiId = val;  
-  persist();  
-  showToast(I18N[state.lang].savedMsg);  
-  render();  
-}  
-
-function moderateAd(id, status) {  
-  const ad = state.ads.find(a => a.id === id);  
-  if (ad) ad.status = status;  
-  persist();  
-  render();  
-}  
-
-function deleteAd(id) {  
-  state.ads = state.ads.filter(a => a.id !== id);  
-  persist();  
-  render();  
-}  
-
-function render() {  
-  renderHeaderAndNav();  
-  const t = I18N[state.lang];  
-  const content = document.getElementById("content");  
-  if (state.tab === "home") content.innerHTML = renderHome(t);  
-  else if (state.tab === "post") content.innerHTML = renderPost(t);  
-  else content.innerHTML = renderAdmin(t);  
-}  
-
-render();
-
-  </script>  
-</body>  
+$("#form").onsubmit=async e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(e.target)),{utr,...ad}=f;
+ try{
+  const ref=doc(collection(db,"ads")),batch=writeBatch(db);
+  batch.set(ref,{...ad,uid:user.uid,status:"pending",createdAt:serverTimestamp()});
+  batch.set(doc(db,"payments",ref.id),{utr,uid:user.uid});
+  await batch.commit();
+  e.target.reset();say("sent");
+ }catch(err){console.error(err);say("err")}
+};
+</script>
+</body>
 </html>
